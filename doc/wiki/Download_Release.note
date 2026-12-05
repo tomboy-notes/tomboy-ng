@@ -20,7 +20,6 @@ Downloads and information for specific platforms further down the page.
 <list><list-item dir="ltr"><list><list-item dir="ltr">No support <bold>(unless you ask)</bold> for linux distributions earlier then 2022, that is ones using glibc 2.33 or earlier. See heading "The libc issue" below.</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Linux Qt6 versions no longer depend on a <bold>versioned</bold> libqt6pas6 library. Debian has invented its own versioning system for this library in conflict with the Lazarus Developer's model. This means tomboy-ng-qt6 will install (but fail to run) on older systems, unlikely to be a problem, such older systems probably did not have an appropriate Qt6.</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Allow --disableaccurateform switch to appear in Qt5/6 help page. Use for RasPiOS (others ?) to prevent a small, non-responsive window appearing when you start tomboy-ng. Why ?  Ask the RasPiOS developers. This switch is included in your desktop file so not needed when starting from menus.</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr"></list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Tab key now creates Bullet or extends an existing Bullet (or extends an existing Indent).</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Shift-Tab to reduce Bullet or Indent.</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Ctrl-Tab to create Indent (but only one paragraph at a time).</list-item></list></list-item></list>
@@ -52,12 +51,13 @@ This is a "Universal Package", will install on both Intel based and ARM64 based 
 Linux users need to be a bit careful about which version they download. With quite a range of Distributions,  Desktops, 32bit and 64bit and GTK2, GTK3, Qt5 Qt6 to cater for, its not easy ! The Qt5 version requires Qt5.12 (preferably Qt5.15) or later and 64bit. The GTK version, needs GTK2, pre installed on many Distros at present. For x86_64 (most Intel or AMD based systems) the experimental GTK3 package is also available (a user of the Enlightenment Desktop has reported problems)
 
 <size:large><bold>The Libc Issue.</bold></size:large>
-Older Linux systems, such as Ubuntu 20.04, Debian Bullseye, Fedora 37 use an older glibc that is incompatable with how I now compile tomboy-ng. Thats mainly a change I have made to make packaging a new release a bit easier. If you need a tomboy-ng to work with the older Linux Distributions, please let me know and I will add in some "old distro releases". In practice, you need Libc of 2.34 or later.
+Older Linux systems, such as Ubuntu 20.04, Debian Bullseye, Fedora 37 use an older glibc that is incompatable with how I now compile tomboy-ng. Thats mainly a change I have made to make packaging a new release a bit easier. If you need a tomboy-ng to work with the older Linux Distributions, please let me know and I will add in some "old distro releases". In practice, you need Libc of 2.34 or later. Or use the appimage versions.
 
 <size:large><bold>AppImage</bold></size:large>
 I now provide two AppImage files that can be downloaded directly, marked as executable and, possibly run directly without any further install.  There are a few things to note -
 <list><list-item dir="ltr"><list><list-item dir="ltr">Will work on older Linux Distros, see "The LibC Issue" above.</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Like all AppImages, the download will need to be marked executable, the download process removes that attribute.</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">On some Desktops, the app is not permitted to see your desktop colour theme. Might be a problem for dark theme users.</list-item></list></list-item></list>
      <monospace>$&gt;chmod u+x tomboy-ng--x86_64-Qt5.AppImage &lt;enter&gt;</monospace>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Both packages are around 35Meg</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">On newer Ubuntu systems, the app may fail to start with a message mentioning fuse, a library to allow user level file system mounting. (Ubuntu of course have their own bundling system, Snaps.)  The necessary library is easily added</list-item></list></list-item></list>
@@ -168,14 +168,14 @@ I have not made Raspberry Pi rpms, seems few users.
 
 
 </note-content></text>
-  <last-change-date>2026-10-09T18:42:30.5830451+11:00</last-change-date>
-  <last-metadata-change-date>2026-10-09T18:42:30.5830451+11:00</last-metadata-change-date>
+  <last-change-date>2026-11-29T21:38:18.0378704+11:00</last-change-date>
+  <last-metadata-change-date>2026-11-29T21:38:18.0378704+11:00</last-metadata-change-date>
   <create-date>2020-01-22T14:51:55.8970000+11:00</create-date>
   <cursor-position>1</cursor-position>
   <selection-bound-position>1</selection-bound-position>
   <width>1270</width>
   <height>800</height>
-  <x>250</x>
-  <y>85</y>
+  <x>0</x>
+  <y>0</y>
   <open-on-startup>False</open-on-startup>
 </note>

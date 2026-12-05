@@ -175,7 +175,6 @@ type
         Label11: TLabel;
         Label16: TLabel;
         Label17: TLabel;
-        Label3: TLabel;
         LabelSyncTiming: TLabel;
         LabelSyncType: TLabel;
         Label5: TLabel;

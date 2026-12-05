@@ -75,6 +75,12 @@ if [ "$APPDIR" == "" ]; then	# OK, so I am a coward !
 	exit
 fi
 
+# Debian and Appimage fight about what this file is called. Its starts as 
+# debian's and we rename it to what Appimage wants first time through. Sigh...
+if [ -e "doc/io.github.tomboy_notes.tomboy_ng_notes.metainfo.xml" ]; then
+mv doc/io.github.tomboy_notes.tomboy_ng_notes.metainfo.xml doc/io.github.tomboy_notes.tomboy_ng_notes.appdata.xml
+fi
+
 # ----------- O K   L O O K S   L I K E   I T   M I G H T   W O R K ----------
 #
 rm -Rf "$APPDIR"
