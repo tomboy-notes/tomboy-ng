@@ -367,7 +367,7 @@ msgid "Please remember that to ensure a reliable sync, you must not change files
 msgstr "Let op: pas geen bestanden in de metamap aan om synchronisatieproblemen te voorkomen."
 
 #: resourcestr.rsmistysyncinfo1
-msgid "tomboy-ng can sync to a network server called Misty, sync and edit notes"
+msgid "tomboy-ng can sync your notes using a network server called Misty"
 msgstr ""
 
 #: resourcestr.rsmistysyncinfo2

@@ -359,7 +359,9 @@ msgid "Please remember that to ensure a reliable sync, you must not change files
 msgstr "Recuerde que para tener una sincronización fiable, no deba cambiar archivos en el directorio Meta."
 
 #: resourcestr.rsmistysyncinfo1
-msgid "tomboy-ng can sync to a network server called Misty, sync and edit notes"
+#, fuzzy
+#| msgid "tomboy-ng can sync to a network server called Misty, sync and edit notes"
+msgid "tomboy-ng can sync your notes using a network server called Misty"
 msgstr "tomboy-ng puede sincronizarse al servidor llamado Misty, sincronizar y editar notas"
 
 #: resourcestr.rsmistysyncinfo2
