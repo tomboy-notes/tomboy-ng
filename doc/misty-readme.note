@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <note version="0.3" xmlns:link="http://beatniksoftware.com/tomboy/link" xmlns:size="http://beatniksoftware.com/tomboy/size" xmlns="http://beatniksoftware.com/tomboy">
-  <title>Misty</title>
-  <text xml:space="preserve"><note-content version="0.1">Misty
+  <title>Misty Sync</title>
+  <text xml:space="preserve"><note-content version="0.1">Misty Sync
 
 If you are looking for the quick start guide, well, bad luck !
 
-Misty is a (software) server for a tomboy-ng sync system. Its one of the ways you can keep multiple instances of tomboy-ng all in sync. Its a development project and, at present is experimental. Please be aware of the security issues, see the Security discussion below.
+Misty is a web based (software) server for a tomboy-ng sync system. Its one of the ways you can keep multiple instances of tomboy-ng all in sync. Its a development project and, at present is experimental. Please be aware of the security issues, see the Security discussion below.
 
 <size:large><bold>Where can I run Misty ?</bold></size:large>
-Misty can run on a Linux or Windows box (MacOS not just yet) and can be on the machine you also use for tomboy-ng or a stand alone machine like a Raspberry PI. It does not need a powerful machine, just needs enough available disk space to accommodate a copy of all your notes. It is launched from the command line and can be left running indefinitely or just started up when needed. Misty must be used with tomboy-ng 0.42c or later. It must be allowed to make its own synced note repo, do not, under any circumstances, point Misty to your existing tomboy-ng note repository. See below "More about the server machine."
+Misty can run on a Linux or Windows box (MacOS not just yet) and can be on the machine you also use for tomboy-ng or a stand alone machine like a Raspberry PI. It does not need a powerful machine, just needs enough available disk space to accommodate a copy of all your notes. It is launched from the command line and can be left running indefinitely or just started up when needed. Misty must be used with tomboy-ng 0.42c or later. It must be allowed to make its own synced note repo, do not, under any circumstances, point Misty to your existing tomboy-ng note repository, that is definitly not how it works. See below "More about the server machine."
 
 To run Misty on a <bold>Windows</bold> machine, go to your Network &amp; Internet  Settings page, the default setting is probably <italic>"Public Network (recommended)"</italic> but you need to set it to "<italic>Private Network (your device is discoverable ...)</italic>". This is reasonably safe on a local, home network. Further, if you allow the screen saver to activate, it will stop Misty running, so, keep working or disable the screen saver (yes, I know its pretty).
 
@@ -23,7 +23,7 @@ No, but its a good idea. While Misty can run in a very easily setup but very ins
 
 The Misty server will display some help (and exits) with -h on the command line. When it does start up, it displays a few lines of info including a <bold>URL</bold> you might use to test it and certainly need when configuring tomboy-ng.
 
-You can provide all needed information, you enter it on the command line. Or you can enter it all and add -s and it will be saved and reused with all subsquent starts. When Misty starts up, it shows you the URL you must enter into tomboy-ng misty sync config. Same URL to test the server with a browser. Note, include the http:// or https:// noting the difference, its about security.
+You can provide all needed information each time ou start it on the command line. Or you can enter it all once and add -s and it will be saved and reused with all subsquent starts. When Misty starts up, it shows you the URL you must enter into tomboy-ng misty sync config. Same URL to test the server with a browser. Note, include the http:// or http<bold>s</bold>:// noting the difference, its about security.
 
 <size:large><bold>The "Safe Mode" (not guaranteed but pretty good)</bold></size:large>
 Its safer and absolutely essential if your server box is visible from the internet, maybe too if you plan to leave it running on even a home network. If your server box does not have an official certificate, then its easy to make a "self signed" one. Run the following command line on the box you wish to use as the server.
@@ -51,7 +51,7 @@ The "no security model" needs neither certificate nor password. You may feel com
 
 <monospace>$&gt;./misty-server &lt;enter&gt;</monospace>
 
-Press Ctrl-C to stop it. I suggest you do not leave it running in no security mode. Fire it up, sync, shut it down.
+Press Ctrl-C to stop it. I suggest you do not leave it running in no security mode. Fire it up, sync, shut it down (ctrl c).
 
 There are options to set the port number and alternative repo location, try with -h for help. Quite possibly no real need to save  config file in this mode but you can (-s).
 
@@ -102,17 +102,18 @@ Are best directed to the issues at https://github.com/tomboy-notes/tomboy-ng . B
 <list><list-item dir="ltr"><list><list-item dir="ltr">Are you an expert in administrating a Windows box ?  No. Absolutely NOT !</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Do you collect tips, bounties etc ? No, I have used open source for a large par of my life, this is my 'put back'.</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">In tomboy-ng, I see an error message, "Unable to sync ....reading data from socket, Result Code 0" ?  Its probable that you have a mixed up secure mode with insecure mode. Secure mode must have 'https' at the start of the Settings-&gt;Sync-&gt;Misty-&gt;Repo line, assumes you have provided a certificate to the misty-server.</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">If Misty is a new release, how come you have all these frequently asked questions ?  I just do have them, OK ?</list-item></list></list-item></list>
 
 
 </note-content></text>
-  <last-change-date>2026-07-13T12:39:55.0359863+10:00</last-change-date>
-  <last-metadata-change-date>2026-07-13T12:39:55.0359863+10:00</last-metadata-change-date>
+  <last-change-date>2026-12-11T10:30:31.8271005+11:00</last-change-date>
+  <last-metadata-change-date>2026-12-11T10:30:31.8271005+11:00</last-metadata-change-date>
   <create-date>2026-04-29T21:20:26.2537466+10:00</create-date>
   <cursor-position>1</cursor-position>
   <selection-bound-position>1</selection-bound-position>
   <width>1002</width>
   <height>767</height>
-  <x>646</x>
-  <y>30</y>
+  <x>0</x>
+  <y>0</y>
   <open-on-startup>False</open-on-startup>
 </note>
