@@ -65,6 +65,8 @@ tomboy-ng v0.42c and later has a third syc option, open the settings window, cli
 
 Note that in "Secure mode" the URL starts with "https" but the insecure mode has only "http". The URL you enter must start with either http:// or https:// and must end with Misty's port number, Misty default is :8088. You can replace the host name with an ip address eg 182.168.5.17 if you know it and know it won't change but you still need the https:// (or http://) and the port number.
 
+<bold>Note Mac Users :</bold> atpresent, due to an upstream bug, on some Macs (maybe all) tomboy-ng cannot resolve a local, mDNS address such as mycomp.local. A fully qualified name of a public machine is OK but local address will not work. As a workaround, substitute the ipv4 numeric address, maybe something like https://192.168.1.47:8088. To find that address, perhaps use the ping command, $&gt; ping mycomp.local &lt;enter&gt;.
+
 <size:large><bold>Security</bold></size:large>
 OK, some discussion so you can make an informed choice about using Misty or not. In practise there are two risks you face.
 <list><list-item dir="ltr"><list><list-item dir="ltr">Listening In - in the "no security" mode, a real risk if anyone in your household knows something about web protocols. In the "Secure" mode that uses SSL encryption, almost impossible.</list-item></list></list-item></list>
@@ -92,22 +94,22 @@ Again, do NOT run the server as root / admin, not safe and absolutely not necess
 <size:large><bold>Other Questions</bold></size:large>
 Are best directed to the issues at https://github.com/tomboy-notes/tomboy-ng . But here are a few FAQs -
 
-<list><list-item dir="ltr"><list><list-item dir="ltr">Does Misty allow me to view or edit my notes on line ?   No, not at present. Not difficult to do but I am concerned about security. Maybe in the future.</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">Will Misty run as a CGI/FCGI/Apache Module ? No, maybe in the future.</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">Does Misty allow me to view or edit my notes on line ?  A: No, not at present. Not difficult to do but I am concerned about security. Maybe in the future.</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">Will Misty run as a CGI/FCGI/Apache Module ? A: No, maybe in the future.</list-item></list></list-item></list>
 <list><list-item dir="ltr"><list><list-item dir="ltr">Does Misty use SSL in "No Security mode" ?  No, its either secure or not secure.</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">Does Misty compromise the server it is running on ?  In my opinion, no. Misty will only deal with files below its Sync Repo and does nothing more (at present) than list, upload and download those files.</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">My old Linux does not have OpenSSL 3 ?  Upgrade your Linux, please !</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">I don't have OpenSSL 3 on my Windows box ?  OK. please install it. But beware, if you have an older version of OpenSSL, some app you may be dependent on that old version. If thats possible, just get the DLLs and openssl.exe from the package and put them in same directory as misty-server.</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">My Windows box does not have the OpenSSL command used to generate a certificate but it does have SSL libraries ?  You should have  the command "openssl.exe" somewhere on (or not on) your PATH. If not its possible you  could have just the libraries but not the OpenSSL package.</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">Are you an expert in administrating a Windows box ?  No. Absolutely NOT !</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">Do you collect tips, bounties etc ? No, I have used open source for a large par of my life, this is my 'put back'.</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">In tomboy-ng, I see an error message, "Unable to sync ....reading data from socket, Result Code 0" ?  Its probable that you have a mixed up secure mode with insecure mode. Secure mode must have 'https' at the start of the Settings-&gt;Sync-&gt;Misty-&gt;Repo line, assumes you have provided a certificate to the misty-server.</list-item></list></list-item></list>
-<list><list-item dir="ltr"><list><list-item dir="ltr">If Misty is a new release, how come you have all these frequently asked questions ?  I just do have them, OK ?</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">Does Misty compromise the server it is running on ? A:  In my opinion, no. Misty will only deal with files below its Sync Repo and does nothing more (at present) than list, upload and download those files.</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">My old Linux does not have OpenSSL 3 ?  A: Upgrade your Linux, please !</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">I don't have OpenSSL 3 on my Windows box ? A:  OK. please install it. But beware, if you have an older version of OpenSSL, some app may be dependent on that old version. If thats possible, just get the DLLs and openssl.exe from the package and put them in same directory as misty-server. But old versions of SSL are dangerous ....</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">My Windows box does not have the OpenSSL command used to generate a certificate but it does have SSL libraries ? A:  You should have  the command "openssl.exe" somewhere on (or not on) your PATH. If not its possible you  could have just the libraries but not the OpenSSL package.</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">Are you an expert in administrating a Windows box ? A: No. Absolutely NOT !</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">Do you collect tips, bounties etc ? A: No, I have used open source for a large part of my life, this is my 'put back'.</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">In tomboy-ng, I see an error message, "Unable to sync ....reading data from socket, Result Code 0" ? A: Its probable that you have a mixed up secure mode with insecure mode. Secure mode must have 'https' at the start of the Settings-&gt;Sync-&gt;Misty-&gt;Repo line, and assumes you have provided a certificate to the misty-server.</list-item></list></list-item></list>
+<list><list-item dir="ltr"><list><list-item dir="ltr">If Misty is a new release, how come you have all these frequently asked questions ? A: I just do have them, OK ?</list-item></list></list-item></list>
 
 
 </note-content></text>
-  <last-change-date>2026-12-11T10:30:31.8271005+11:00</last-change-date>
-  <last-metadata-change-date>2026-12-11T10:30:31.8271005+11:00</last-metadata-change-date>
+  <last-change-date>2026-12-13T18:34:25.0709452+11:00</last-change-date>
+  <last-metadata-change-date>2026-12-13T18:34:25.0709452+11:00</last-metadata-change-date>
   <create-date>2026-04-29T21:20:26.2537466+10:00</create-date>
   <cursor-position>1</cursor-position>
   <selection-bound-position>1</selection-bound-position>

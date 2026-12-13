@@ -21,7 +21,7 @@ unit transmisty;
        see if connecting with a browser.
        SetTransport speaks to server (with credentials). If successful, it speaks
        again, with /LOCKSESSION. If it is successful (ie gets 200 back) all good.
-       If it gets 503 Service Unavailable back, SetTransport will return SyncNoyJustNow
+       If it gets 503 Service Unavailable back, SetTransport will return SyncNotJustNow
        indicating retry in a few seconds. (SyncGUI can handle this, not auto yet.)
 
     2. -ng asks for a copy of the manifest. Server sends it back.
@@ -42,7 +42,7 @@ interface
 uses
     Classes, SysUtils, trans, SyncUtils, tb_utils, process,
     ResourceStr    // we share resources with GithubSync
-    {$ifdef UNIX}, cnetdb{$endif};
+    {$ifdef LINUX}, cnetdb{$endif};
 type
 
   { TMistySync }
@@ -185,11 +185,24 @@ var
       i, j : integer;
       h_addr: in_addr;
       S : string;
-      {$ifdef UNIX}
+      {$ifdef LINUX}
       host : PHostEnt;
       {$else}           // ie Windows
       Resolv: THostResolver;
       {$endif}
+      function LooksLikeIP(IP : string) : boolean;       // if true, user has supplied a numeric IPv4 address
+      var
+            i : integer;
+            dCount : integer = 0;
+      begin
+           for i := 1 to length(IP) do begin
+               if not (IP[i] in ['0'..'9', '.']) then exit(false);
+               if IP[i] = '.' then inc(dCount);
+               if DebugMode then DebugLn('PreResolve.LooksLikeIP char #' + IP[i] + ' looks OK')
+           end;
+           if DebugMode then DebugLn('PreResolve.LooksLikeIP URL has ' + inttostr(dCount) + ' dots');
+           result := (dCount = 3);
+      end;
 
 begin
       // here we assume that the host name starts after :// and finishes just before the first ':' or '/'
@@ -206,7 +219,7 @@ begin
         j := URL.IndexOf('/', i);
       if j = -1 then j := length(URL);        // J marks end of name
       S := URL.Substring(i, j-i);
-      {$ifdef UNIX}
+      {$ifdef LINUX}
       host := gethostbyname(pansichar(s));
       if not assigned(host) then begin
           Result := URL;            // for reporting, we assume cannot continue
@@ -215,17 +228,21 @@ begin
           h_addr.s_addr:= pcardinal(host^.h_addr_list[0])^;
           Result := Result + NetAddrToStr(h_addr) + URL.Substring(j, 999);
       end;
-      {$else UNIX}     // ie windows
+      {$else !Linux}     // ie windows, macOS
       Resolv := ThostResolver.Create(nil);
-      if Resolv.NameLookup(S) then
+      if Resolv.NameLookup(S) then                                              // good for windows in DNS and mDNS, only DNS on MacOS
             Result := Result + Resolv.AddressAsString + URL.Substring(j, 999)
       else begin
-          // does this resolve .local addresses, does NOT under Linux
+          // MacOS cannot resolve .local addresses, neither does Linux, but fixed above
           // Above takes about 5 second (on a fail on my Linux box)
           Result := URL;            // for reporting, we assume cannot continue
           ErrorString := 'Failed to resolve Sync Server Address ' + URL;
+          // REALLY Ugly workaround until I fnd out how to resolve mDNS on macOS, will accept IPv4 numbers
+          if LooksLikeIP(Resolv.AddressAsString) then                           // leave it alone, maybe do this further up ?
+                ErrorString := '';                                              // cancel the error
       end;
       Resolv.free;
+      if DebugMode then DebugLn('PreResolve is returning ErrorString=[' + ErrorString + ']');
       {$endif UNIX}
 end;
 
@@ -284,7 +301,7 @@ begin
     Client := TFPHttpClient.Create(nil);
     Client.UserName := UserName;                    // if given a username and password, generates a Authentication header
  //   Client.UserName := 'tomboy-ng';
- //   client.Password := 'TrustMe';
+ //   client.Password := 'SomePassword';
     Client.Password := Password;                    //  UserName and Passwrd are inheriated from Trans. Filled in by Sync
     Client.AddHeader('User-Agent','Mozilla/5.0 (compatible; fpweb)');
     case ConType of
@@ -407,23 +424,26 @@ end;
 function TMistySync.SetTransport(): TSyncAvailable;
 var SomeString : string;
 begin
-   if DebugMode then DebugLn('TMistySync.SetTransport RemoteAddress = ' + RemoteAddress);
+   if DebugMode then DebugLn('TMistySync.SetTransport RemoteAddress = ' + RemoteAddress + ' hello mum');
    RemoteAddress := PreResolve(AppendSlash(RemoteAddress));  // occsionally, initial failure mDNS
-   if DebugMode then DebugLn('TMistySync.SetTransport Resolvd RemoteAddress = ' + RemoteAddress);
+   if DebugMode then DebugLn('TMistySync.SetTransport Resolved RemoteAddress = ' + RemoteAddress);
    if ErrorString <> '' then begin
-        ErrorString := '';
         sleep(200);                                                             // give it 200mS
-        DebugLn('TMistySync.SetTransport temp failure to resolve ' + AppendSlash(RemoteAddress));
+        DebugLn('TMistySync.SetTransport temp failure to resolve '
+                + AppendSlash(RemoteAddress) + ' - ' + ErrorString);
+        ErrorString := '';
         RemoteAddress := PreResolve(AppendSlash(RemoteAddress));                // try again, might work second time
    end;
    if ErrorString <> '' then begin
-        DebugLn('FAILED to resolve address ', RemoteAddress);
-        Debugln('FAILED ', ErrorString);
+        DebugLn('SetTransport 2nd try FAILED to resolve address ', RemoteAddress);
+        Debugln('SetTransport ErrorString=[' + ErrorString + ']');
         exit(SyncDNSError);                                                     // we failed to resolve the hostname
    end;
    if Downloader(RemoteAddress,  SomeString, ctHTML) then    // all we care about is the 200 status Downloader found
         Result := SyncReady
    else Result := SyncNetworkError;
+
+   if Result = SyncNetworkError then exit;
 
    if not (Downloader(RemoteAddress + 'LOCKSESSION', SomeString, ctXML)  and (DownloaderResponseCode = 201)) then
         Result := SyncNotJustNow;

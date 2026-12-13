@@ -1,4 +1,4 @@
-Misty
+Misty Sync
 ===========
 
 
@@ -7,13 +7,13 @@ If you are looking for the quick start guide, well, bad luck !
 
 
 
-Misty is a (software) server for a tomboy-ng sync system. Its one of the ways you can keep multiple instances of tomboy-ng all in sync. Its a development project and, at present is experimental. Please be aware of the security issues, see the Security discussion below.
+Misty is a web based (software) server for a tomboy-ng sync system. Its one of the ways you can keep multiple instances of tomboy-ng all in sync. Its a development project and, at present is experimental. Please be aware of the security issues, see the Security discussion below.
 
 
 
 **Where can I run Misty ?**
 --------
-Misty can run on a Linux or Windows box (MacOS not just yet) and can be on the machine you also use for tomboy-ng or a stand alone machine like a Raspberry PI. It does not need a powerful machine, just needs enough available disk space to accommodate a copy of all your notes. It is launched from the command line and can be left running indefinitely or just started up when needed. Misty must be used with tomboy-ng 0.42c or later. It must be allowed to make its own synced note repo, do not, under any circumstances, point Misty to your existing tomboy-ng note repository. See below "More about the server machine."
+Misty can run on a Linux or Windows box (MacOS not just yet) and can be on the machine you also use for tomboy-ng or a stand alone machine like a Raspberry PI. It does not need a powerful machine, just needs enough available disk space to accommodate a copy of all your notes. It is launched from the command line and can be left running indefinitely or just started up when needed. Misty must be used with tomboy-ng 0.42c or later. It must be allowed to make its own synced note repo, do not, under any circumstances, point Misty to your existing tomboy-ng note repository, that is definitly not how it works. See below "More about the server machine."
 
 
 
@@ -43,7 +43,7 @@ The Misty server will display some help (and exits) with -h on the command line.
 
 
 
-You can provide all needed information, you enter it on the command line. Or you can enter it all and add -s and it will be saved and reused with all subsquent starts. When Misty starts up, it shows you the URL you must enter into tomboy-ng misty sync config. Same URL to test the server with a browser. Note, include the http:// or https:// noting the difference, its about security.
+You can provide all needed information each time ou start it on the command line. Or you can enter it all once and add -s and it will be saved and reused with all subsquent starts. When Misty starts up, it shows you the URL you must enter into tomboy-ng misty sync config. Same URL to test the server with a browser. Note, include the http:// or http**s**:// noting the difference, its about security.
 
 
 
@@ -96,7 +96,7 @@ The "no security model" needs neither certificate nor password. You may feel com
     $>./misty-server <enter>
 
 
-Press Ctrl-C to stop it. I suggest you do not leave it running in no security mode. Fire it up, sync, shut it down.
+Press Ctrl-C to stop it. I suggest you do not leave it running in no security mode. Fire it up, sync, shut it down (ctrl c).
 
 
 
@@ -121,6 +121,10 @@ tomboy-ng v0.42c and later has a third syc option, open the settings window, cli
 
 
 Note that in "Secure mode" the URL starts with "https" but the insecure mode has only "http". The URL you enter must start with either http:// or https:// and must end with Misty's port number, Misty default is :8088. You can replace the host name with an ip address eg 182.168.5.17 if you know it and know it won't change but you still need the https:// (or http://) and the port number.
+
+
+
+**Note Mac Users :** atpresent, due to an upstream bug, on some Macs (maybe all) tomboy-ng cannot resolve a local, mDNS address such as mycomp.local. A fully qualified name of a public machine is OK but local address will not work. As a workaround, substitute the ipv4 numeric address, maybe something like https://192.168.1.47:8088. To find that address, perhaps use the ping command, $> ping mycomp.local <enter>.
 
 
 
@@ -178,25 +182,27 @@ Are best directed to the issues at https://github.com/tomboy-notes/tomboy-ng . B
 
 
 
-   * Does Misty allow me to view or edit my notes on line ?   No, not at present. Not difficult to do but I am concerned about security. Maybe in the future.
+   * Does Misty allow me to view or edit my notes on line ?  A: No, not at present. Not difficult to do but I am concerned about security. Maybe in the future.
 
-   * Will Misty run as a CGI/FCGI/Apache Module ? No, maybe in the future.
+   * Will Misty run as a CGI/FCGI/Apache Module ? A: No, maybe in the future.
 
    * Does Misty use SSL in "No Security mode" ?  No, its either secure or not secure.
 
-   * Does Misty compromise the server it is running on ?  In my opinion, no. Misty will only deal with files below its Sync Repo and does nothing more (at present) than list, upload and download those files.
+   * Does Misty compromise the server it is running on ? A:  In my opinion, no. Misty will only deal with files below its Sync Repo and does nothing more (at present) than list, upload and download those files.
 
-   * My old Linux does not have OpenSSL 3 ?  Upgrade your Linux, please !
+   * My old Linux does not have OpenSSL 3 ?  A: Upgrade your Linux, please !
 
-   * I don't have OpenSSL 3 on my Windows box ?  OK. please install it. But beware, if you have an older version of OpenSSL, some app you may be dependent on that old version. If thats possible, just get the DLLs and openssl.exe from the package and put them in same directory as misty-server.
+   * I don't have OpenSSL 3 on my Windows box ? A:  OK. please install it. But beware, if you have an older version of OpenSSL, some app may be dependent on that old version. If thats possible, just get the DLLs and openssl.exe from the package and put them in same directory as misty-server. But old versions of SSL are dangerous ....
 
-   * My Windows box does not have the OpenSSL command used to generate a certificate but it does have SSL libraries ?  You should have  the command "openssl.exe" somewhere on (or not on) your PATH. If not its possible you  could have just the libraries but not the OpenSSL package.
+   * My Windows box does not have the OpenSSL command used to generate a certificate but it does have SSL libraries ? A:  You should have  the command "openssl.exe" somewhere on (or not on) your PATH. If not its possible you  could have just the libraries but not the OpenSSL package.
 
-   * Are you an expert in administrating a Windows box ?  No. Absolutely NOT !
+   * Are you an expert in administrating a Windows box ? A: No. Absolutely NOT !
 
-   * Do you collect tips, bounties etc ? No, I have used open source for a large par of my life, this is my 'put back'.
+   * Do you collect tips, bounties etc ? A: No, I have used open source for a large part of my life, this is my 'put back'.
 
-   * In tomboy-ng, I see an error message, "Unable to sync ....reading data from socket, Result Code 0" ?  Its probable that you have a mixed up secure mode with insecure mode. Secure mode must have 'https' at the start of the Settings->Sync->Misty->Repo line, assumes you have provided a certificate to the misty-server.
+   * In tomboy-ng, I see an error message, "Unable to sync ....reading data from socket, Result Code 0" ? A: Its probable that you have a mixed up secure mode with insecure mode. Secure mode must have 'https' at the start of the Settings->Sync->Misty->Repo line, and assumes you have provided a certificate to the misty-server.
+
+   * If Misty is a new release, how come you have all these frequently asked questions ? A: I just do have them, OK ?
 
 
 
