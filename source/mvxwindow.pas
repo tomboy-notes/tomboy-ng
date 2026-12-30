@@ -107,21 +107,31 @@ implementation
 function FindWindowCaption(Caption : string; Disp : PDisplay; WinID : TWindow;
                                 var FoundWinID : TWindow) : boolean;
 var
-    NumbWindows, i : integer;
+    NumbWindows : cuint = 0;
+    i : integer;
     RootWin, ParentRet : TWindow;                       // just dummy place holders
-    WinName : pchar;
-    ChildWinArray : PPWindow;
+    WinName : pchar = nil;
+    ChildWinArray : PWindow = nil;
 begin
     result := False;
-    if (XFetchName(Disp, WinID, @WinName) = 1) and (Caption = {%H-}WinName) then begin
+    if (XFetchName(Disp, WinID, @WinName) <> 0) and (WinName <> nil) then begin
+        result := (Caption = WinName);
+        XFree(WinName);
+    end;
+    if result then begin
         if FoundWinID = 0 then
             FoundWinID := WinID;            // only set it in successful recurse
-        exit(True);
+        exit;
     end;
-    XQueryTree(Disp, WinID, @RootWin, @ParentRet, @ChildWinArray, @NumbWindows);  // ret 1 on success.
-    for i := 0 to NumbWindows - 1 do begin
-        if FindWindowCaption(Caption, Disp, TWindow(ChildWinArray[i]), FoundWinID) then
-            exit(True);
+    // Returns 0 if, eg, that window has been closed since we were told about it, its not an error.
+    if XQueryTree(Disp, WinID, @RootWin, @ParentRet, @ChildWinArray, @NumbWindows) = 0 then exit;
+    if ChildWinArray = nil then exit;                   // has no children
+    try
+        for i := 0 to integer(NumbWindows) - 1 do
+            if FindWindowCaption(Caption, Disp, ChildWinArray[i], FoundWinID) then
+                exit(True);
+    finally
+        XFree(ChildWinArray);
     end;
 end;
 
@@ -148,21 +158,25 @@ begin
     Result := (XSendEvent(Disp, DefaultRootWindow(Disp), False, Mask, @event) <> 0);
 end;
 
-        // Returns the Window ID of the current Workspace.
+        // Returns the number of the current Workspace, -1 if the Window Manager does not tell us.
 function CurrentWorkSpace(Disp : PDisplay; RootWin : TWindow) : integer;                           // this seems to work in KDE
 var
     PropInst, type_ret : TAtom;
     Status: integer;
     format_ret: integer;
     nitems_ret, bytes_after_ret: culong;
-    prop: Pcuchar;
+    prop: Pcuchar = nil;
 begin
+    Result := -1;
     PropInst := XInternAtom(Disp, '_NET_CURRENT_DESKTOP', True);
+    if PropInst = 0 then exit;
     Status := XGetWindowProperty(Disp, RootWin, PropInst, 0, 1, False,
             XA_CARDINAL, @type_ret,  @format_ret, @nitems_ret, @bytes_after_ret, @prop);
-    if Status = 0 then
-        Result :=  PCardinal(prop)^         // we know its a Cardinal, deref to get the value.
-    else Result := -1;
+    if (Status = 0) and (prop <> nil) then begin
+        if nitems_ret > 0 then
+            Result :=  PCardinal(prop)^;    // we know its a Cardinal, deref to get the value.
+        XFree(prop);
+    end;
 end;
 
 function XWindowInformation(Caption : string; out Info : TXWinInfo) : boolean;
@@ -184,10 +198,14 @@ begin
         result := Info.ErrorMsg = '';
     except
             on E: EAccessViolation do                                           // see note re Enlightenment above
+                begin
                     Info.ErrorMsg := 'Access Violation when reading XWin Info. Desktop Related.';
+                    Disp := nil;            // Don't close, Xlib may still hold a lock on it
+                    result := false;
+                end;
     end;
     finally
-       XCloseDisplay(Disp);
+       if Disp <> nil then XCloseDisplay(Disp);
     end;
 end;
 
@@ -204,11 +222,14 @@ begin
             RootWin := RootWindow(Disp, DefaultScreen(Disp));
             if WorkS = -1 then
                 WorkS := CurrentWorkSpace(Disp, RootWin);
+            if WorkS < 0 then begin          // -1 in the message below would mean 'show on all workspaces'
+                MvXWinError := 'Info - Desktop does not tell us its current workspace';
+                exit(false);
+            end;
             WinID := 0;
             if not FindWindowCaption(Caption, Disp, RootWin, WinID) or (WinID = 0) then begin
                 MvXWinError := 'Info - Failed to find that Window !';
                 writeln('MvXWin Info - Failed to find that Window [', Caption, ']');
-                XCloseDisplay(Disp);
                 exit(false);
             end;
             // writeln('MvXWinWorkSpace : WinID is 0x', WinID.ToHexString(8));
@@ -226,12 +247,14 @@ begin
             Result := MvXWinError = '';
         except
             on E: EAccessViolation do                                           // see note re Enlightenment above
+                begin
                     MvXWinError := 'Access Violation when reading XWin Info. Desktop Related.';
+                    Disp := nil;            // Don't close, Xlib may still hold a lock on it
+                end;
         end;
     finally
         Result := MvXWinError = '';
-        if Result then XCloseDisplay(Disp);
-
+        if Disp <> nil then XCloseDisplay(Disp);
     end;
 
 end;

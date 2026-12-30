@@ -521,8 +521,11 @@ type
                                 // moved the cursor if nothing was selected.
         procedure DoRightClickMenu();
         procedure DumpKMemo(WhereFrom: string);
-        function ExitError(MSG: string): boolean;
         procedure ExprTan(var Result: TFPExpressionResult; const Args: TExprParameterArray);
+                                { Rets KMemo index of the first hit at or after FromIndex or, if Backward, the
+                                last hit that ends at or before FromIndex. Loops around. -1 if Term is not in
+                                the note. Does not alter KMemo, finds only within a line, case insensitive.}
+        function FindTermIndex(Term: string; FromIndex: integer; Backward: boolean): integer;
                                 { KMemo find function, starts searching one char after
                                 SelIndex, rets True if it found at least one hit, selects it.
                                 Each atomic operation takes about 2mS. Always case insensitive.}
@@ -1916,13 +1919,6 @@ begin
     end;
 end;
 
-
-function  TEditBoxForm.ExitError(MSG : string) : boolean;
-begin
-   result := false;
-   debugln('ERROR from tomboy-ng EditBox Unit : ' + MSG);
-end;
-
 procedure TEditBoxForm.SpeedLeftClick(Sender: TObject);      // think btPrev
 // var   Res : Boolean = false;
 begin
@@ -1959,102 +1955,89 @@ begin
     FindNew(True);
 end;
 
+function TEditBoxForm.FindTermIndex(Term : string; FromIndex : integer; Backward : boolean) : integer;
+var
+    LineText : string = '';         // Lower case text of the line being read, one char for each KMemo index
+    LineStart : integer = 0;        // KMemo index of first char in LineText
+    OtherHit : integer = -1;        // The hit to use if we have to loop around
+    i, BlockLen, TermLen : integer;
+
+    // Looks at the line in LineText, sets Result or OtherHit. At most two searches per line.
+    procedure CheckLine();
+    var Found : integer;            // 1 based
+    begin
+        if Backward then begin
+            Found := UTF8RPos(Term, LineText);
+            if Found = 0 then exit;
+            OtherHit := LineStart + Found -1;                       // ends up as last hit in the note
+            if OtherHit + TermLen > FromIndex then begin            // not before cursor, is there an earlier one ?
+                if LineStart >= FromIndex then exit;                // no, whole line is after (UTF8Copy needs count > 0)
+                Found := UTF8RPos(Term, UTF8Copy(LineText, 1, FromIndex - LineStart));
+            end;
+            if Found > 0 then
+                Result := LineStart + Found -1;                     // ends up as last hit before cursor
+        end else begin
+            Found := UTF8Pos(Term, LineText);
+            if Found = 0 then exit;
+            if OtherHit < 0 then
+                OtherHit := LineStart + Found -1;                   // first hit in the note
+            if LineStart + Found -1 < FromIndex then                // before cursor, is there a later one ?
+                Found := UTF8Pos(Term, LineText, FromIndex - LineStart +1);
+            if Found > 0 then
+                Result := LineStart + Found -1;                     // first hit at or after cursor
+        end;
+    end;
+
+begin
+    Result := -1;
+    Term := lowercase(Term);
+    TermLen := UTF8Length(Term);
+    if TermLen = 0 then exit;
+    for i := 0 to KMemo1.Blocks.Count -1 do begin
+        BlockLen := KMemo1.Blocks[i].SelectableLength;
+        if KMemo1.Blocks[i].ClassNameIs('TKMemoParagraph') then begin
+            CheckLine();
+            if (Result >= 0) and not Backward then exit;            // cannot get better than that
+            LineStart := LineStart + UTF8Length(LineText) + BlockLen;
+            LineText := '';
+            if Backward and (Result >= 0) and (LineStart >= FromIndex) then exit;
+        end else if KMemo1.Blocks[i] is TKMemoTextBlock then        // includes hyperlinks
+            LineText += lowercase(KMemo1.Blocks[i].Text)
+        else LineText += StringOfChar(#1, BlockLen);                // eg an image, no text but it does use an index
+    end;
+    CheckLine();                    // The last line, a note does not have to end with a paragraph
+    if Result < 0 then
+        Result := OtherHit;         // Loop around
+end;
+
 function TEditBoxForm.FindInNoteBack(Term : string) : boolean;
 var
-    StartingCursor, StartBlock, IndexBlock, IntIndex, Found : integer;
-    LoopCount : integer = 0;
-    SearchString : string = '';
+    Index : integer;
 begin
-    Result := False;
-    StartingCursor := Kmemo1.Blocks.RealSelStart;
-    StartBlock := Kmemo1.Blocks.IndexToBlockIndex(StartingCursor, IntIndex);
-    if not KMemo1.Blocks[StartBlock].ClassNameIs('TKMemoParagraph') then begin
-        SearchString := lowercase(Kmemo1.Blocks[StartBlock].Text);
-        UTF8delete(SearchString, IntIndex+1, 99999);       // Remove already searched content
-    end {else if StartBlock = Kmemo1.Blocks.Count then dec(StartBlock)};
-    IndexBlock := StartBlock -1;                           // and if we start at block zero ?
-    if IndexBlock < 0 then
-        IndexBlock := KMemo1.Blocks.Count-1;
-    while true do begin
-        if IndexBlock < 0 then exit(ExitError('IndexBlock < 0'));
-        if IndexBlock >= Kmemo1.Blocks.Count then exit(ExitError('IndexBlock too high'));
-        if KMemo1.Blocks[IndexBlock].ClassNameIs('TKMemoParagraph') or (IndexBlock = 0) then begin
-            Found := UTF8RPos(Term, SearchString);         // 1 based
-            if Found > 0 then begin
-                Result := True;
-                Kmemo1.SelStart := Kmemo1.Blocks.BlockToIndex(KMemo1.Blocks[IndexBlock]) + Found;
-                Kmemo1.SelLength := UTF8Length(Term);
-                Break;                                // we found one, might be only one in a loop
-            end;
-            SearchString := '';
-        end;
-        if IndexBlock = StartBlock then
-            exit(Term = lowercase(Kmemo1.Blocks.SelText));                                          // looped around to where we started.
-        if IndexBlock = 0 then begin
-            IndexBlock := KMemo1.Blocks.Count-1;           // Possibly slow ......
-            inc(LoopCount);
-            if LoopCount > 1 then exit(False);              // Special case, empty note !
-        end;
-        if not KMemo1.Blocks[IndexBlock].ClassNameIs('TKMemoParagraph') then
-            SearchString := lowercase(Kmemo1.Blocks[IndexBlock].Text) + SearchString;
-        dec(IndexBlock);
-    end;
+    // Find the closest match that ends before current cursor position (or start of
+    // selection) and highlight it. If there is not one, loop around to last one in note.
+    Index := FindTermIndex(Term, Kmemo1.Blocks.RealSelStart, True);
+    Result := Index >= 0;
+    if not Result then exit;
+    Kmemo1.SelStart := Index;
+    Kmemo1.SelLength := UTF8Length(Term);
 end;
 
 function TEditBoxForm.FindInNote(Term : string; IncStartPos : integer) : boolean;
 var
-    StartingCursor, StartBlock, IndexBlock, IntIndex, Found : integer;
-    OffSets : integer = 0;   // Allow for size of any paragraphs we skip over with no hit
-    SearchString : string = '';
+    Index : integer;
 begin
-   // We always start one char after the current cursor position. Find the next
-   // match and highlight it. If we get back to cursor position, its a NOFIND.
-   StartingCursor := Kmemo1.Blocks.RealSelStart;
-   StartBlock := Kmemo1.Blocks.IndexToBlockIndex(StartingCursor, IntIndex);
-   if not KMemo1.Blocks[StartBlock].ClassNameIs('TKMemoParagraph') then begin
-        SearchString := lowercase(Kmemo1.Blocks[StartBlock].Text);
-        UTF8delete(SearchString, 1, IntIndex+IncStartPos);  // Remove already searched content, plus 1 if user not typing
-        inc(Offsets, IncStartPos);
-   end else inc(Offsets);
-   // inc(Offsets);                                            // account for either the Para or the skipped char in text
-   IndexBlock := StartBlock+1;                              // Next block, if not there, drop through
-   if IndexBlock >= KMemo1.Blocks.Count then begin          // On very last line and block
-       IndexBlock := 0;                                     // Loop around.
-       Offsets := 0;
-       StartingCursor := 0;
-   end;
-   while IndexBlock < KMemo1.Blocks.Count do begin
-        if KMemo1.Blocks[IndexBlock].ClassNameIs('TKMemoParagraph') and (SearchString <> '') then begin                        // ****
-            Found := UTF8Pos(Term, SearchString);           // 1 based
-            if Found > 0 then begin
-                Kmemo1.SelStart := StartingCursor + Offsets + Found -1;
-                Kmemo1.SelLength := UTF8Length(Term);
-                KMemo1.ExecuteCommand(ecDown);
-                KMemo1.ExecuteCommand(ecDown);
-                Kmemo1.SelStart := StartingCursor + Offsets + Found -1;
-                Kmemo1.SelLength := UTF8Length(Term);
-                //exit(Kmemo1.SelStart <> StartingCursor);    // False if its the same one we started on !
-                exit(True);
-            end;
-            OffSets += utf8Length(SearchString) + 1;        // +1 for the paragraph block                                    // ****
-            SearchString := '';
-        end else begin
-            if not KMemo1.Blocks[IndexBlock].ClassNameIs('TKMemoParagraph') then
-                SearchString += lowercase(Kmemo1.Blocks[IndexBlock].Text)
-            else inc(OffSets);                              // Must allow for Para marked                              // ****
-        end;
-        if IndexBlock = StartBlock then begin               // Hmm, thats were we started and its still not there ?
-            Exit(Term = lowercase(Kmemo1.Blocks.SelText));
-        end;
-        inc(IndexBlock);                                                                                                       // ****
-        if IndexBlock = KMemo1.Blocks.Count then begin                                                                         // ****
-            IndexBlock := 0;                                // Loop around.
-            Offsets := 0;
-            StartingCursor := 0;
-        end;
-   end;
-   Result := False;            // Here because user has initiated a new Find for something that does not exist.
-   KMemo1.SelStart := StartingCursor;
+    // Start IncStartPos chars after the current cursor position. Find the next match
+    // and highlight it. If there is not one, loop around to first one in note.
+    Index := FindTermIndex(Term, Kmemo1.Blocks.RealSelStart + IncStartPos, False);
+    Result := Index >= 0;
+    if not Result then exit;        // User has initiated a new Find for something that does not exist.
+    Kmemo1.SelStart := Index;
+    Kmemo1.SelLength := UTF8Length(Term);
+    KMemo1.ExecuteCommand(ecDown);
+    KMemo1.ExecuteCommand(ecDown);
+    Kmemo1.SelStart := Index;
+    Kmemo1.SelLength := UTF8Length(Term);
 end;
 
 
